@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Freshers' Day — You're Invited</title>
+<meta name="description" content="An invitation to Freshers' Day. New beginnings, new people, unforgettable memories.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream: #FBF3E6;
+    --cream-deep: #F5E9D6;
+    --ink: #2B2320;
+    --ink-soft: #6b5f55;
+    --red: #E8555A;
+    --red-deep: #C93E44;
+    --green: #3E9B5C;
+    --green-deep: #2E7B47;
+    --mint: #E4F3E6;
+    --violet: #6B4FA0;
+    --violet-deep: #4E3778;
+    --gold: #E8B94A;
+    --paper: #FFFDF8;
+    --note: #F6DE7C;
+    --shadow: 0 10px 24px rgba(43,35,32,0.14);
+    --radius: 22px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    background:#1c1815;
+    overscroll-behavior:none;
+  }
+
+  #stage{
+    position:relative;
+    width:100%;
+    max-width:460px;
+    height:100vh;
+    height:100dvh;
+    margin:0 auto;
+    overflow:hidden;
+    background:var(--cream);
+    box-shadow:0 0 60px rgba(0,0,0,0.5);
+  }
+
+  /* ---- progress dots (story-style) ---- */
+  #progress{
+    position:absolute;
+    top:14px; left:14px; right:14px;
+    display:flex;
+    gap:6px;
+    z-index:50;
+  }
+  #progress .seg{
+    flex:1;
+    height:4px;
+    border-radius:4px;
+    background:rgba(0,0,0,0.12);
+    overflow:hidden;
+  }
+  #progress .seg i{
+    display:block;
+    height:100%;
+    width:0%;
+    background:var(--ink);
+    opacity:0.55;
+    transition:width .35s ease;
+  }
+  #progress .seg.done i{width:100%;}
+
+  /* ---- panels ---- */
+  .panel{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:80px 34px 60px;
+    opacity:0;
+    visibility:hidden;
+    transform:translateX(24px);
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  .panel.active{
+    opacity:1;
+    visibility:visible;
+    transform:translateX(0);
+    z-index:10;
+  }
+  .panel.leaving{
+    transform:translateX(-24px);
+  }
+
+  .panel-1{background:var(--cream);}
+  .panel-2{background:var(--cream);}
+  .panel-3{background:var(--cream-deep);}
+  .panel-4{background:var(--cream);}
+  .panel-5{background:var(--mint);}
+  .panel-6{background:linear-gradient(160deg, #7a5bb0, #5c3f8f);}
+  .panel-7{background:linear-gradient(160deg, #6B4FA0, #4E3778);}
+
+  .doodle{position:absolute; opacity:0.7; pointer-events:none;}
+
+  .eyebrow{
+    font-family:'Inter', sans-serif;
+    font-weight:700;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+  }
+
+  h1.big{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:2.5rem;
+    line-height:1.15;
+    margin:0 0 6px;
+  }
+
+  .underline-word{
+    color:var(--red);
+    position:relative;
+    display:inline-block;
+  }
+  .underline-word svg{
+    position:absolute;
+    left:0; bottom:-10px;
+    width:100%;
+    height:10px;
+  }
+
+  .emoji-big{
+    font-size:3rem;
+    margin:18px 0;
+    display:inline-block;
+  }
+
+  p.sub{
+    font-size:1rem;
+    color:var(--ink-soft);
+    margin:0 0 26px;
+    max-width:300px;
+  }
+
+  /* ---- buttons ---- */
+  .btn-row{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    min-height:70px;
+  }
+
+  .story-btn{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1.15rem;
+    padding:16px 40px;
+    border:none;
+    border-radius:16px;
+    cursor:pointer;
+    color:#fff;
+    box-shadow:0 6px 0 rgba(0,0,0,0.18), var(--shadow);
+    transition:transform .12s ease, box-shadow .12s ease;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .story-btn:active{
+    transform:translateY(4px);
+    box-shadow:0 2px 0 rgba(0,0,0,0.18);
+  }
+  .btn-yes{background:linear-gradient(180deg, var(--green), var(--green-deep));}
+  .btn-no{background:linear-gradient(180deg, var(--red), var(--red-deep)); position:relative;}
+
+  #noBtn{
+    position:relative;
+    transition:transform .28s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .choose-note{
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    margin-top:16px;
+    font-style:italic;
+  }
+
+  .tap-hint{
+    position:absolute;
+    bottom:28px;
+    left:0; right:0;
+    text-align:center;
+    font-size:0.8rem;
+    color:var(--ink-soft);
+    opacity:0.7;
+    letter-spacing:0.04em;
+  }
+  .tap-hint::after{
+    content:"›";
+    margin-left:4px;
+  }
+
+  /* panel 3 running animation */
+  .chase-wrap{
+    position:relative;
+    width:100%;
+    height:110px;
+    margin-top:10px;
+  }
+  .chase-no{
+    position:absolute;
+    top:0; left:0;
+    animation:runAway 1.15s ease-in forwards;
+  }
+  .chase-yes{
+    position:absolute;
+    top:0; right:0;
+  }
+  @keyframes runAway{
+    0%{ left:0; transform:rotate(0deg);}
+    30%{ left:38%; transform:rotate(-8deg);}
+    60%{ left:15%; transform:rotate(6deg);}
+    100%{ left:65%; transform:rotate(-4deg) scale(0.85); opacity:0;}
+  }
+
+  /* checkmark */
+  .check-circle{
+    width:100px; height:100px;
+    border-radius:50%;
+    background:linear-gradient(180deg, var(--green), var(--green-deep));
+    display:flex; align-items:center; justify-content:center;
+    margin:18px auto 8px;
+    box-shadow:var(--shadow);
+    animation:pop .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop{
+    0%{transform:scale(0);}
+    70%{transform:scale(1.12);}
+    100%{transform:scale(1);}
+  }
+  .check-circle svg{width:46px; height:46px;}
+
+  /* panel 6 confetti */
+  .confetti-piece{
+    position:absolute;
+    border-radius:2px;
+    opacity:0.9;
+    animation:fall linear infinite;
+  }
+  @keyframes fall{
+    0%{transform:translateY(-10vh) rotate(0deg); opacity:1;}
+    100%{transform:translateY(110vh) rotate(360deg); opacity:0.9;}
+  }
+
+  .panel-6 h1.big, .panel-7 h1.big, .panel-6 .eyebrow{color:#fff;}
+  .panel-6 .highlight{
+    color:var(--gold);
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:2.7rem;
+    line-height:1.1;
+    display:block;
+    margin-top:4px;
+  }
+  .heart{color:#fff; opacity:0.85; font-size:1.4rem; margin-top:10px;}
+
+  /* panel 7: event card */
+  .panel-7{padding-top:60px;}
+  .event-card{
+    background:var(--paper);
+    border-radius:18px;
+    padding:26px 24px 22px;
+    box-shadow:0 18px 40px rgba(0,0,0,0.28);
+    width:100%;
+    max-width:340px;
+    text-align:left;
+    position:relative;
+  }
+  .event-card .tape{
+    position:absolute;
+    top:-14px; left:50%;
+    transform:translateX(-50%) rotate(-2deg);
+    width:90px; height:26px;
+    background:rgba(232,185,74,0.55);
+    border:1px solid rgba(232,185,74,0.7);
+  }
+  .event-title{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:1.4rem;
+    color:var(--violet-deep);
+    margin:6px 0 16px;
+    text-align:center;
+  }
+  .detail-row{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:14px;
+  }
+  .detail-icon{
+    width:34px; height:34px;
+    border-radius:9px;
+    background:var(--mint);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+    font-size:16px;
+  }
+  .detail-label{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.08em;
+    color:var(--violet);
+    text-transform:uppercase;
+    margin-bottom:2px;
+  }
+  .detail-value{
+    font-size:0.95rem;
+    color:var(--ink);
+    font-weight:600;
+  }
+  .sticky-note{
+    background:var(--note);
+    border-radius:6px;
+    padding:14px 14px;
+    margin-top:14px;
+    font-size:0.85rem;
+    line-height:1.5;
+    text-align:center;
+    font-weight:600;
+    color:#4a3f10;
+    transform:rotate(1.2deg);
+    box-shadow:0 6px 14px rgba(0,0,0,0.12);
+  }
+  .cta-line{
+    text-align:center;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    color:#fff;
+    margin-top:22px;
+    letter-spacing:0.01em;
+  }
+  .cta-line u{text-decoration-color:var(--gold);}
+
+  .restart{
+    margin-top:18px;
+    background:none;
+    border:none;
+    color:rgba(255,255,255,0.75);
+    font-size:0.78rem;
+    text-decoration:underline;
+    cursor:pointer;
+    font-family:'Inter', sans-serif;
+  }
+
+  /* click layer for advancing panel 1 */
+  .whole-tap{
+    position:absolute; inset:0; cursor:pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  @media (min-width:480px){
+    #stage{border-radius:28px; height:92vh; height:92dvh; margin-top:4vh;}
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="progress"></div>
+
+  <!-- PANEL 1 -->
+  <section class="panel panel-1 active" data-panel="1">
+    <div class="whole-tap" onclick="goTo(2)"></div>
+    <svg class="doodle" style="top:60px; left:30px; width:26px;" viewBox="0 0 24 24" fill="none" stroke="#E8B94A" stroke-width="1.5"><path d="M12 2l2.4 7.2H22l-6 4.6 2.4 7.2L12 16.4l-6.4 4.6L8 13.8 2 9.2h7.6z"/></svg>
+    <svg class="doodle" style="top:80px; right:40px; width:34px;" viewBox="0 0 40 40" fill="none" stroke="#E8555A" stroke-width="1.5"><path d="M4 20c8-14 18 4 8 12"/></svg>
+    <div class="eyebrow">Psst.</div>
+    <h1 class="big">Freshers&hellip;</h1>
+    <div style="font-size:1.6rem; margin-top:8px;">💗</div>
+    <svg class="doodle" style="bottom:70px; left:34px; width:22px;" viewBox="0 0 24 24" fill="none" stroke="#3E9B5C" stroke-width="1.5"><path d="M4 20c4-8 10-2 6 4"/></svg>
+    <svg class="doodle" style="bottom:60px; right:44px; width:24px;" viewBox="0 0 24 24" fill="none" stroke="#6B8FE8" stroke-width="1.5"><path d="M12 2l2.4 7.2H22l-6 4.6 2.4 7.2L12 16.4l-6.4 4.6L8 13.8 2 9.2h7.6z"/></svg>
+    <div class="tap-hint">Tap to continue</div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel panel-2" data-panel="2">
+    <div class="eyebrow">One question</div>
+    <h1 class="big">Will you come to<br><span class="underline-word">Freshers&rsquo; Day?
+      <svg viewBox="0 0 120 10" preserveAspectRatio="none"><path d="M2 6 Q 30 2, 60 6 T 118 6" stroke="#E8555A" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    </span>?</h1>
+    <div class="emoji-big">🥺</div>
+    <div class="btn-row">
+      <button class="story-btn btn-no" id="noBtn" type="button">No</button>
+      <button class="story-btn btn-yes" id="yesBtn" type="button">Yes</button>
+    </div>
+    <div class="choose-note">Choose wisely ;)</div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel panel-3" data-panel="3">
+    <div class="eyebrow">You chose</div>
+    <h1 class="big" style="color:var(--red);">NO</h1>
+    <div class="chase-wrap">
+      <div class="chase-no story-btn btn-no" style="pointer-events:none;">No</div>
+      <div class="chase-yes story-btn btn-yes" style="pointer-events:none;">Yes</div>
+    </div>
+  </section>
+
+  <!-- PANEL 4 -->
+  <section class="panel panel-4" data-panel="4">
+    <h1 class="big">Nice try 😏</h1>
+    <p class="sub">There&rsquo;s only one right answer!</p>
+    <div class="btn-row">
+      <button class="story-btn btn-yes" id="yesBtn2" type="button">Yes</button>
+    </div>
+  </section>
+
+  <!-- PANEL 5 -->
+  <section class="panel panel-5" data-panel="5">
+    <h1 class="big" style="color:var(--green-deep);">That&rsquo;s more<br>LIKE IT!</h1>
+    <div class="check-circle">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </section>
+
+  <!-- PANEL 6 -->
+  <section class="panel panel-6" data-panel="6" id="confettiPanel">
+    <div class="eyebrow">Confirmed</div>
+    <h1 class="big">See you at<span class="highlight">FRESHERS&rsquo;<br>DAY!</span></h1>
+    <div class="heart">♡</div>
+  </section>
+
+  <!-- PANEL 7 -->
+  <section class="panel panel-7" data-panel="7">
+    <div class="event-card">
+      <div class="tape"></div>
+      <div class="event-title">Freshers&rsquo; Day</div>
+
+      <div class="detail-row">
+        <div class="detail-icon">📅</div>
+        <div>
+          <div class="detail-label">Date</div>
+          <div class="detail-value" id="eventDate">27th July 2026</div>
+        </div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-icon">📍</div>
+        <div>
+          <div class="detail-label">Venue</div>
+          <div class="detail-value">PRP B - Block Room No: 669</div>
+        </div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-icon">🕐</div>
+        <div>
+          <div class="detail-label">Time</div>
+          <div class="detail-value">3:00 PM - 5:00 PM</div>
+        </div>
+      </div>
+
+      <div class="sticky-note">New beginnings.<br>New people.<br>Unforgettable memories. ♡</div>
+    </div>
+
+    <div class="cta-line">Don&rsquo;t miss out. Be part of the <u>first chapter!</u></div>
+    <button class="restart" onclick="restart()">Start over</button>
+  </section>
+
+</div>
+
+<script>
+  // ---- lightweight analytics (no backend needed) ----
+  // Uses the free CountAPI service. NAMESPACE must match admin-dashboard.html exactly.
+  const ANALYTICS_NAMESPACE = 'freshersday-27jul2026-x9f2';
+  function track(key){
+    try{
+      fetch(`https://api.countapi.xyz/hit/${ANALYTICS_NAMESPACE}/${key}`, { mode:'cors' }).catch(()=>{});
+    }catch(err){ /* fail silently, never block the UI */ }
+  }
+  let trackedYes = false;
+  let trackedNo = false;
+
+  const TOTAL = 7;
+  const panels = document.querySelectorAll('.panel');
+  const progressEl = document.getElementById('progress');
+  let current = 1;
+
+  // count this page load as a view
+  track('views');
+
+  for(let i=1;i<=TOTAL;i++){
+    const seg = document.createElement('div');
+    seg.className = 'seg';
+    seg.innerHTML = '<i></i>';
+    progressEl.appendChild(seg);
+  }
+  function updateProgress(){
+    document.querySelectorAll('#progress .seg').forEach((seg, idx)=>{
+      const bar = seg.querySelector('i');
+      if(idx+1 < current){ bar.style.width='100%'; }
+      else if(idx+1 === current){ bar.style.width='100%'; }
+      else { bar.style.width='0%'; }
+    });
+  }
+
+  function goTo(n){
+    const prevPanel = document.querySelector('.panel.active');
+    const nextPanel = document.querySelector('.panel[data-panel="'+n+'"]');
+    if(!nextPanel) return;
+    if(prevPanel){
+      prevPanel.classList.remove('active');
+      prevPanel.classList.add('leaving');
+      setTimeout(()=>prevPanel.classList.remove('leaving'), 500);
+    }
+    nextPanel.classList.add('active');
+    current = n;
+    updateProgress();
+
+    if(n===3){
+      setTimeout(()=>{ goTo(4); }, 1300);
+    }
+    if(n===5){
+      setTimeout(()=>{ goTo(6); }, 1400);
+    }
+    if(n===6){
+      launchConfetti();
+      setTimeout(()=>{ goTo(7); }, 2200);
+    }
+  }
+
+  function restart(){
+    document.querySelectorAll('.confetti-piece').forEach(el=>el.remove());
+    const prevPanel = document.querySelector('.panel.active');
+    if(prevPanel) prevPanel.classList.remove('active');
+    current = 1;
+    document.querySelector('.panel[data-panel="1"]').classList.add('active');
+    updateProgress();
+  }
+
+  updateProgress();
+
+  function handleYes(){
+    if(!trackedYes){ trackedYes = true; track('yes_clicks'); }
+    goTo(5);
+  }
+  document.getElementById('yesBtn').addEventListener('click', handleYes);
+  document.getElementById('yesBtn2').addEventListener('click', handleYes);
+
+  // playful dodge for the No button
+  const noBtn = document.getElementById('noBtn');
+  let dodgeCount = 0;
+  function dodge(e){
+    if(current !== 2) return;
+    if(!trackedNo){ trackedNo = true; track('no_clicks'); }
+    dodgeCount++;
+    const dx = (Math.random()>0.5 ? 1 : -1) * (40 + Math.random()*50);
+    const dy = (Math.random()>0.5 ? 1 : -1) * (14 + Math.random()*16);
+    noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+    if(dodgeCount >= 4){
+      noBtn.removeEventListener('mouseenter', dodge);
+      noBtn.removeEventListener('touchstart', dodge);
+    }
+  }
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('touchstart', function(e){ e.preventDefault(); dodge(e); }, {passive:false});
+  noBtn.addEventListener('click', function(e){
+    if(dodgeCount < 4){
+      // still dodging away, ignore the click and dodge again
+      dodge(e);
+      return;
+    }
+    noBtn.style.transform = 'translate(0,0)';
+    goTo(3);
+  });
+
+  function launchConfetti(){
+    const panel = document.getElementById('confettiPanel');
+    const colors = ['#E8B94A','#E8555A','#3E9B5C','#6B8FE8','#FFFFFF','#F6DE7C'];
+    for(let i=0;i<40;i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      const size = 5 + Math.random()*6;
+      piece.style.width = size+'px';
+      piece.style.height = (size*2.2)+'px';
+      piece.style.left = Math.random()*100+'%';
+      piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+      piece.style.animationDuration = (1.6 + Math.random()*1.6)+'s';
+      piece.style.animationDelay = (Math.random()*0.6)+'s';
+      panel.appendChild(piece);
+      setTimeout(()=>piece.remove(), 3600);
+    }
+  }
+</script>
+</body>
+</html>
